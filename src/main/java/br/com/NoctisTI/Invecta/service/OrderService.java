@@ -9,7 +9,9 @@ import br.com.NoctisTI.Invecta.mapper.OrderItemMapper;
 import br.com.NoctisTI.Invecta.mapper.OrderMapper;
 import br.com.NoctisTI.Invecta.repository.SQL.CustomerSQLRepository;
 import br.com.NoctisTI.Invecta.repository.SQL.OrderSQLRepository;
-import br.com.NoctisTI.Invecta.repository.SQL.OrderItemSQLRepository;
+import br.com.NoctisTI.Invecta.repository.SQL.ProductSQLRepository;
+import br.com.NoctisTI.Invecta.exception.ResourceNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +29,7 @@ public class OrderService {
     private CustomerSQLRepository customerRepository;
 
     @Autowired
-    private OrderItemSQLRepository orderItemRepository;
+    private ProductSQLRepository productRepository;
 
     @Autowired
     private OrderMapper orderMapper;
@@ -35,25 +37,28 @@ public class OrderService {
     @Autowired
     private OrderItemMapper orderItemMapper;
 
+    @Transactional(readOnly = true)
     public List<OrderDTO> findAll() {
         List<Order> orders = orderRepository.findAll();
         return orders.stream().map(orderMapper::toDTO).toList();
     }
 
+    @Transactional(readOnly = true)
     public Optional<OrderDTO> findById(Long id) {
         return orderRepository.findById(id).map(orderMapper::toDTO);
     }
 
+    @Transactional
     public OrderDTO create(OrderDTO dto) {
-        Order order = orderMapper.toEntity(dto);
+        Order order = new Order();
+        order.setOrderDate(dto.getOrderDate());
 
         Customer customer = customerRepository.findById(dto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado"));
         order.setCustomer(customer);
 
         List<OrderItem> items = dto.getItems().stream()
-                .map(orderItemMapper::toEntity)
-                .peek(item -> item.setOrder(order))
+                .map(itemDto -> attachProduct(order, itemDto))
                 .collect(Collectors.toList());
 
         order.setItems(items);
@@ -61,18 +66,18 @@ public class OrderService {
         return orderMapper.toDTO(savedOrder);
     }
 
+    @Transactional
     public OrderDTO update(Long id, OrderDTO dto) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pedido não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado"));
 
         Customer customer = customerRepository.findById(dto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado"));
         order.setCustomer(customer);
         order.setOrderDate(dto.getOrderDate());
 
         List<OrderItem> updatedItems = dto.getItems().stream()
-                .map(orderItemMapper::toEntity)
-                .peek(item -> item.setOrder(order))
+                .map(itemDto -> attachProduct(order, itemDto))
                 .collect(Collectors.toList());
 
         order.getItems().clear();
@@ -80,6 +85,15 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
         return orderMapper.toDTO(savedOrder);
+    }
+
+    private OrderItem attachProduct(Order order, OrderItemDTO dto) {
+        var product = productRepository.findById(dto.getProductId())
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + dto.getProductId()));
+        var item = orderItemMapper.toEntity(dto);
+        item.setProduct(product);
+        item.setOrder(order);
+        return item;
     }
 
     public void delete(Long id) {

@@ -11,6 +11,8 @@ public interface OrderItemMapper {
     @Mapping(source = "product.id", target = "productId")
     OrderItemDTO toDTO(OrderItem orderItem);
 
-    @Mapping(source = "productId", target = "product.id")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "product", ignore = true)
+    @Mapping(target = "order", ignore = true)
     OrderItem toEntity(OrderItemDTO dto);
 }
