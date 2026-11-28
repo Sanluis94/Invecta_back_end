@@ -1,42 +1,44 @@
 package br.com.NoctisTI.Invecta.security;
 
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-
-import org.springframework.context.annotation.Bean;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 
 @Component
 public class JWTUtil {
+    private static final Duration LIFETIME = Duration.ofHours(1);
+    private final Key signingKey;
+    private final JwtParser parser;
 
-    private final Key SECRET_KEY = Keys.hmacShaKeyFor("invecta-super-secret-key-should-be-at-least-32-chars".getBytes());
-    private final long EXPIRATION_TIME = 86400000; // 1 dia em milissegundos
+    public JWTUtil(@Value("${INVECTA_JWT_KEY}") String base64Key) {
+        try {
+            signingKey = Keys.hmacShaKeyFor(Base64.getDecoder().decode(base64Key));
+        } catch (RuntimeException exception) {
+            throw new IllegalArgumentException("INVECTA_JWT_KEY must be a Base64-encoded signing key of at least 32 bytes");
+        }
+        parser = Jwts.parserBuilder().setSigningKey(signingKey).build();
+    }
 
-    public String generateToken(String username) {
+    public String generateToken(String email) {
+        Instant now = Instant.now();
         return Jwts.builder()
-                .setSubject(username)
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
-                .signWith(SECRET_KEY, SignatureAlgorithm.HS256)
+                .setSubject(email)
+                .setIssuedAt(Date.from(now))
+                .setExpiration(Date.from(now.plus(LIFETIME)))
+                .signWith(signingKey, SignatureAlgorithm.HS256)
                 .compact();
     }
 
     public String extractUsername(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(SECRET_KEY)
-                .build()
-                .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
-    }
-
-    public boolean validateToken(String token, String username) {
-        return extractUsername(token).equals(username);
+        return parser.parseClaimsJws(token).getBody().getSubject();
     }
 }
