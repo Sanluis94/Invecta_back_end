@@ -138,6 +138,13 @@
             <version>7.2.5</version>
         </dependency>
 
+        <!-- Test-only database; never packaged as a production dependency. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Testes -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

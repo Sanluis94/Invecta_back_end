@@ -10,7 +10,7 @@ Spring Boot backend for an inventory management project. It provides HTTP endpoi
 | Run focused tests without a database | `./mvnw -Dtest=CrudControllerTest,GlobalExceptionHandlerTest,OrderValidationTest test` | `.\mvnw.cmd "-Dtest=CrudControllerTest,GlobalExceptionHandlerTest,OrderValidationTest" test` |
 | Run locally | `./mvnw spring-boot:run` | `.\mvnw.cmd spring-boot:run` |
 
-Use JDK 21 (or a later JDK that supports targeting release 21). The Maven Wrapper may download Maven and dependencies on its first run. The full Spring application context test needs a configured development database; never point it at shared or production data.
+Use JDK 21 (or a later JDK that supports targeting release 21). The Maven Wrapper may download Maven and dependencies on its first run. Run the full suite with the wrapper command `test`. It runs against an isolated in-memory H2 database and does not read or write development, shared, or production data. MySQL and MongoDB deployment behavior still needs to be verified separately.
 
 ## Local configuration
 
