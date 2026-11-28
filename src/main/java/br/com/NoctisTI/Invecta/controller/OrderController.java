@@ -1,22 +1,13 @@
 package br.com.NoctisTI.Invecta.controller;
 
-import br.com.NoctisTI.Invecta.dto.CustomerDTO;
 import br.com.NoctisTI.Invecta.dto.OrderDTO;
-import br.com.NoctisTI.Invecta.dto.ProductDTO;
-import br.com.NoctisTI.Invecta.dto.SupplierDTO;
-import br.com.NoctisTI.Invecta.dto.UserDTO;
-import br.com.NoctisTI.Invecta.service.CustomerService;
 import br.com.NoctisTI.Invecta.service.OrderService;
-import br.com.NoctisTI.Invecta.service.ProductService;
-import br.com.NoctisTI.Invecta.service.SupplierService;
-import br.com.NoctisTI.Invecta.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 
 /**
@@ -26,7 +17,7 @@ import java.util.Optional;
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
 class OrderController {
-    private final OrderService orderService = new OrderService();
+    private final OrderService orderService;
 
     @GetMapping
     public ResponseEntity<List<OrderDTO>> getAll() {
@@ -34,8 +25,8 @@ class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<OrderDTO>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(orderService.findById(id));
+    public ResponseEntity<OrderDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.of(orderService.findById(id));
     }
 
     @PostMapping

@@ -1,22 +1,13 @@
 package br.com.NoctisTI.Invecta.controller;
 
-import br.com.NoctisTI.Invecta.dto.CustomerDTO;
-import br.com.NoctisTI.Invecta.dto.OrderDTO;
-import br.com.NoctisTI.Invecta.dto.ProductDTO;
 import br.com.NoctisTI.Invecta.dto.SupplierDTO;
-import br.com.NoctisTI.Invecta.dto.UserDTO;
-import br.com.NoctisTI.Invecta.service.CustomerService;
-import br.com.NoctisTI.Invecta.service.OrderService;
-import br.com.NoctisTI.Invecta.service.ProductService;
 import br.com.NoctisTI.Invecta.service.SupplierService;
-import br.com.NoctisTI.Invecta.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Controller for managing suppliers.
@@ -25,7 +16,7 @@ import java.util.Optional;
 @RequestMapping("/api/suppliers")
 @RequiredArgsConstructor
 class SupplierController {
-    private final SupplierService supplierService = new SupplierService();
+    private final SupplierService supplierService;
 
     @GetMapping
     public ResponseEntity<List<SupplierDTO>> getAll() {
@@ -33,8 +24,8 @@ class SupplierController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<SupplierDTO>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(supplierService.findById(id));
+    public ResponseEntity<SupplierDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.of(supplierService.findById(id));
     }
 
     @PostMapping

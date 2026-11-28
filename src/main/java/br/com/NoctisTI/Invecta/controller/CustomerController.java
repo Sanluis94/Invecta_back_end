@@ -1,22 +1,13 @@
 package br.com.NoctisTI.Invecta.controller;
 
 import br.com.NoctisTI.Invecta.dto.CustomerDTO;
-import br.com.NoctisTI.Invecta.dto.OrderDTO;
-import br.com.NoctisTI.Invecta.dto.ProductDTO;
-import br.com.NoctisTI.Invecta.dto.SupplierDTO;
-import br.com.NoctisTI.Invecta.dto.UserDTO;
 import br.com.NoctisTI.Invecta.service.CustomerService;
-import br.com.NoctisTI.Invecta.service.OrderService;
-import br.com.NoctisTI.Invecta.service.ProductService;
-import br.com.NoctisTI.Invecta.service.SupplierService;
-import br.com.NoctisTI.Invecta.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Controller for managing customers.
@@ -25,7 +16,7 @@ import java.util.Optional;
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor
 class CustomerController {
-    private final CustomerService customerService = new CustomerService();
+    private final CustomerService customerService;
 
     @GetMapping
     public ResponseEntity<List<CustomerDTO>> getAll() {
@@ -33,8 +24,8 @@ class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<CustomerDTO>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(customerService.findById(id));
+    public ResponseEntity<CustomerDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.of(customerService.findById(id));
     }
 
     @PostMapping
